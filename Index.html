@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Feliz Año Nuevo 2027 ✨</title>
+  <style>
+    /* =====================================================================
+       VARIABLES DE DISEÑO Y PALETA (GALAXIA, DORADO, VIOLETA, ROSA NEÓN)
+    ===================================================================== */
+    :root {
+      --bg-deep: #06040f;
+      --bg-nebula-1: rgba(139, 92, 246, 0.22);
+      --bg-nebula-2: rgba(236, 72, 153, 0.16);
+      --bg-nebula-3: rgba(251, 191, 36, 0.10);
+      --gold: #fbbf24;
+      --gold-bright: #fef08a;
+      --violet: #a78bfa;
+      --pink: #f472b6;
+      --glass-bg: rgba(18, 12, 36, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --shadow-glow: 0 10px 40px -10px rgba(167, 139, 250, 0.35),
+                     0 0 24px -8px rgba(244, 114, 182, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    /* Fondo nebulosa sutil detrás del canvas */
+    .nebula-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 20% 25%, var(--bg-nebula-1), transparent 45%),
+        radial-gradient(circle at 80% 75%, var(--bg-nebula-2), transparent 45%),
+        radial-gradient(circle at 50% 50%, var(--bg-nebula-3), transparent 60%),
+        linear-gradient(180deg, #05030d 0%, #0b071e 50%, #05030d 100%);
+      pointer-events: none;
+    }
+
+    /* Canvas de estrellas y fuegos artificiales */
+    #galaxyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: block;
+    }
+
+    /* Contenedor principal centrado mobile-first */
+    .app-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    /* Barra superior discreta */
+    .top-bar {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 10, 30, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      pointer-events: auto;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      transition: all 0.35s ease;
+    }
+
+    .dot.active {
+      width: 22px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--gold), var(--pink));
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
+    }
+
+    .dot.done {
+      background: var(--violet);
+    }
+
+    .icon-btn {
+      pointer-events: auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 10, 30, 0.6);
+      color: var(--text-main);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .icon-btn:hover, .icon-btn:active {
+      transform: scale(1.06);
+      border-color: var(--gold);
+      background: rgba(30, 20, 58, 0.85);
+    }
+
+    /* Pantallas paso a paso */
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 430px;
+      animation: fadeSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Tarjeta Glassmorphism */
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 28px 22px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-glow);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-lg);
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(251,191,36,0.45), rgba(167,139,250,0.2), rgba(244,114,182,0.45));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Badge superior */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 16px;
+    }
+
+    /* Tipografía brillante */
+    .title-glow {
+      font-size: clamp(28px, 7.5vw, 38px);
+      line-height: 1.15;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fef08a 0%, #fbbf24 35%, #f472b6 75%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.25));
+      margin-bottom: 12px;
+    }
+
+    .question-title {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .year-orb {
+      font-size: 56px;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: floatY 3.2s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px rgba(251, 191, 36, 0.45));
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Botones principales */
+    .btn-primary {
+      width: 100%;
+      padding: 15px 22px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: linear-gradient(135deg, var(--gold) 0%, #f59e0b 40%, var(--pink) 100%);
+      color: #160a24;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(244, 114, 182, 0.35), 0 0 16px rgba(251, 191, 36, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(244, 114, 182, 0.48), 0 0 22px rgba(251, 191, 36, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--violet);
+    }
+
+    .btn-whatsapp {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(37, 211, 102, 0.28);
+      transition: transform 0.2s ease;
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-whatsapp:active {
+      transform: scale(0.98);
+    }
+
+    /* Opciones interactivas */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 18px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.22s ease;
+    }
+
+    .option-btn:hover {
+      background: rgba(167, 139, 250, 0.14);
+      border-color: rgba(167, 139, 250, 0.45);
+      transform: translateX(3px);
+    }
+
+    .option-btn.selected {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(244, 114, 182, 0.22));
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.22);
+      color: #fff;
+    }
+
+    .option-emoji {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Caja de reacción cálida */
+    .reaction-box {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(251, 191, 36, 0.11);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: var(--gold-bright);
+      font-size: 14px;
+      line-height: 1.45;
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    .reaction-box.show {
+      display: block;
+    }
+
+    /* Campo de deseo personalizado */
+    .wish-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(167, 139, 250, 0.38);
+      background: rgba(167, 139, 250, 0.12);
+      color: #ede9fe;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip:hover, .chip.active {
+      background: rgba(244, 114, 182, 0.26);
+      border-color: var(--pink);
+      color: #fff;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 92px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(7, 4, 18, 0.65);
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      padding: 12px 14px;
+      resize: none;
+      margin-bottom: 16px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--gold);
+    }
+
+    /* Sobre interactivo final */
+    .envelope-wrapper {
+      cursor: pointer;
+      padding: 20px 10px;
+      transition: transform 0.25s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: scale(1.03);
+    }
+
+    .envelope-icon {
+      font-size: 74px;
+      display: inline-block;
+      animation: floatY 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 24px rgba(244, 114, 182, 0.55));
+    }
+
+    .letter-content {
+      display: none;
+      text-align: left;
+      animation: fadeSlideIn 0.55s ease;
+    }
+
+    .letter-content.open {
+      display: block;
+    }
+
+    .final-message {
+      font-size: 15px;
+      line-height: 1.65;
+      color: #f1f5f9;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+
+    .summary-box {
+      background: rgba(7, 4, 18, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .summary-box strong {
+      color: var(--gold-bright);
+    }
+
+    /* Modal de personalización */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 2, 10, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #120c26;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+      color: var(--gold-bright);
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--violet);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .field-group input,
+    .field-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field-group input:focus,
+    .field-group textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="nebula-bg"></div>
+  <canvas id="galaxyCanvas"></canvas>
+
+  <!-- Barra superior discreta -->
+  <div class="top-bar">
+    <div class="progress-dots" id="progressDots" aria-label="Progreso">
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+    <button class="icon-btn" id="openEditorBtn" title="Personalizar textos" aria-label="Personalizar textos">
+      ✏️
+    </button>
+  </div>
+
+  <!-- Contenedor Principal -->
+  <main class="app-container">
+
+    <!-- PANTALLA 0: INICIO -->
+    <section class="screen active" id="screen-0">
+      <div class="glass-card">
+        <div class="year-orb">🎆</div>
+        <div class="badge" id="ui-route-badge">De Santa Cruz a Buenos Aires ✨</div>
+        <h1 class="title-glow" id="ui-hero-title">Feliz Año Nuevo 2027 ✨</h1>
+        <p class="subtitle" id="ui-hero-subtitle">
+          De Santa Cruz a Buenos Aires, con mucho cariño. Preparé este pequeño rincón en la galaxia para celebrar lo que vivimos y lo que viene.
+        </p>
+        <button class="btn-primary" id="startBtn">Abrir mi sorpresa 💌</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 1: PREGUNTA 1 (RECUERDO FAVORITO) -->
+    <section class="screen" id="screen-1">
+      <div class="glass-card">
+        <div class="badge">Pregunta 1 de 3 · Recuerdos</div>
+        <h2 class="question-title" id="ui-q1-title">¿Cuál fue nuestro mejor momento del 2026?</h2>
+        <p class="subtitle">Tocá la opción que más te haga sonreír</p>
+        <div class="options-list" id="q1-options"></div>
+        <div class="reaction-box" id="q1-reaction"></div>
+        <button class="btn-primary hidden" id="q1-next">Siguiente ✨</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 2: PREGUNTA 2 (GUIÑO ENTRE USTEDES) -->
+    <section class="screen" id="screen-2">
+      <div class="glass-card">
+        <div class="badge">Pregunta 2 de 3 · Nuestro guiño</div>
+        <h2 class="question-title" id="ui-q2-title">¿Qué no nos puede faltar cuando brindemos por el 2027?</h2>
+        <p class="subtitle" id="ui-q2-subtitle">Prometo tomar nota para la próxima</p>
+        <div class="options-list" id="q2-options"></div>
+        <div class="reaction-box" id="q2-reaction"></div>
+        <button class="btn-primary hidden" id="q2-next">Siguiente ✨</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 3: PREGUNTA 3 (DESEO 2027) -->
+    <section class="screen" id="screen-3">
+      <div class="glass-card">
+        <div class="badge">Pregunta 3 de 3 · Deseo 2027</div>
+        <h2 class="question-title" id="ui-q3-title">¿Qué deseo querés pedir para este 2027?</h2>
+        <p class="subtitle">Elegí uno rápido o escribí el tuyo propio</p>
+        <div class="wish-chips" id="wish-chips">
+          <button type="button" class="chip" data-wish="Salud, paz y viajes increíbles ✈️">Salud y viajes ✈️</button>
+          <button type="button" class="chip" data-wish="Cumplir todas nuestras metas 🚀">Cumplir metas 🚀</button>
+          <button type="button" class="chip" data-wish="Reencontrarnos y brindar en persona 🥂">Brindar en persona 🥂</button>
+          <button type="button" class="chip" data-wish="Muchas risas y cero estrés ✨">Risas y cero estrés ✨</button>
+        </div>
+        <textarea
+          id="wishInput"
+          class="text-input"
+          placeholder="Escribí acá tu deseo o un mensajito para el 2027..."
+        ></textarea>
+        <button class="btn-primary" id="q3-next">Guardar deseo y abrir final 💌</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 4: SOBRE INTERACTIVO Y MENSAJE FINAL -->
+    <section class="screen" id="screen-4">
+      <div class="glass-card">
+        <div id="envelopeClosed" class="envelope-wrapper">
+          <div class="badge">Tu carta está lista</div>
+          <div class="envelope-icon">💌</div>
+          <h2 class="question-title" id="ui-envelope-title">Tocá el sobre para abrir tu mensaje</h2>
+          <p class="subtitle">Lo escribí especialmente para vos</p>
+        </div>
+
+        <div id="letterOpen" class="letter-content">
+          <div style="text-align:center;">
+            <div class="badge">¡Feliz 2027! 🥂</div>
+            <h2 class="title-glow" style="font-size:26px;" id="ui-letter-heading">Para vos ✨</h2>
+          </div>
+
+          <p class="final-message" id="ui-final-message"></p>
+
+          <div class="summary-box" id="summaryBox"></div>
+
+          <button class="btn-primary" id="fireworksBtn">Lanzar fuegos artificiales 🎆</button>
+          <a class="btn-whatsapp" id="whatsappBtn" href="#" target="_blank" rel="noopener noreferrer">
+            Enviar mis respuestas por WhatsApp 💬
+          </a>
+          <button class="btn-secondary" id="restartBtn">Volver a empezar ↺</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL PARA PERSONALIZAR TEXTOS -->
+  <div class="modal-overlay" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="editorTitle">Personalizar tarjeta ✏️</h3>
+        <button class="icon-btn" id="closeEditorBtn" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label for="edName">Nombre de tu amiga</label>
+        <input id="edName" type="text" />
+      </div>
+      <div class="field-group">
+        <label for="edSubtitle">Subtítulo de inicio</label>
+        <input id="edSubtitle" type="text" />
+      </div>
+      <div class="field-group">
+        <label for="edQ1">Pregunta 1 (Recuerdo favorito)</label>
+        <input id="edQ1" type="text" />
+      </div>
+      <div class="field-group">
+        <label for="edQ2">Pregunta 2 (Guiño entre ustedes)</label>
+        <input id="edQ2" type="text" />
+      </div>
+      <div class="field-group">
+        <label for="edQ3">Pregunta 3 (Deseo para 2027)</label>
+        <input id="edQ3" type="text" />
+      </div>
+      <div class="field-group">
+        <label for="edFinalMsg">Mensaje final</label>
+        <textarea id="edFinalMsg" rows="5"></textarea>
+      </div>
+      <div class="field-group">
+        <label for="edPhone">Tu WhatsApp con código de país (opcional, ej: 59170000000)</label>
+        <input id="edPhone" type="text" placeholder="Ej: 59170000000" />
+      </div>
+
+      <button class="btn-primary" id="saveEditorBtn">Guardar cambios ✨</button>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       CONFIGURACIÓN EDITABLE (CON PERSISTENCIA LOCAL)
+    ===================================================================== */
+    const DEFAULT_CONFIG = {
+      friendName: "Mi amiga",
+      heroTitle: "Feliz Año Nuevo 2027 ✨",
+      heroSubtitle: "De Santa Cruz a Buenos Aires, con mucho cariño. Preparé este pequeño rincón en la galaxia para celebrar lo que vivimos y lo que viene.",
+      q1Title: "¿Cuál fue nuestro mejor momento del 2026?",
+      q1Options: [
+        { emoji: "💬", text: "Las charlas interminables", reply: "¡Totalmente! Esas charlas que empiezan con un tema y terminan en mil cosas son las mejores." },
+        { emoji: "🚀", text: "Los proyectos y locuras juntos", reply: "Qué buen equipo hacemos. ¡En el 2027 se vienen ideas todavía más grandes!" },
+        { emoji: "😂", text: "Las risas a la distancia", reply: "No hay frontera ni huso horario que frene un buen meme o un audio tentado." },
+        { emoji: "✨", text: "Todo lo que compartimos", reply: "Gracias por estar siempre. Cada momento suma un montón." }
+      ],
+      q2Title: "¿Qué no nos puede faltar cuando brindemos por el 2027?",
+      q2Options: [
+        { emoji: "🧉", text: "Un café/mate pendiente", reply: "¡Anotadísimo! Ya toca esa charla en persona con algo rico de por medio." },
+        { emoji: "🎯", text: "Seguir conquistando proyectos", reply: "Brindo por eso: por metas cumplidas y celebrar cada logro juntos." },
+        { emoji: "🤣", text: "Muchas más risas y memes", reply: "Imprescindible. Que nunca nos falte humor para bancar el día a día." },
+        { emoji: "✈️", text: "Un viaje para festejarlo", reply: "¡Ojalá el 2027 nos cruce en el mismo mapa para brindar cara a cara!" }
+      ],
+      q3Title: "¿Qué deseo querés pedir para este 2027?",
+      finalMessage: "Gracias por haber sido parte tan linda de mi 2026, incluso con los kilómetros entre Bolivia y Argentina.\n\nTe deseo un 2027 lleno de salud, paz, sueños cumplidos y motivos para sonreír todos los días. ¡Que la vida te devuelva multiplicado todo lo bueno que das!",
+      whatsappPhone: ""
+    };
+
+    let config = loadConfig();
+    const answers = {
+      q1: "",
+      q2: "",
+      q3: ""
+    };
+    let currentScreen = 0;
+
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem("anio_nuevo_2027_config");
+        return saved ? { ...DEFAULT_CONFIG, ...JSON.parse(saved) } : { ...DEFAULT_CONFIG };
+      } catch {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem("anio_nuevo_2027_config", JSON.stringify(config));
+      } catch {
+        // Ignorar si el navegador bloquea storage
+      }
+    }
+
+    /* =====================================================================
+       MOTOR DE GALAXIA Y FUEGOS ARTIFICIALES (CANVAS HTML5)
+    ===================================================================== */
+    const canvas = document.getElementById("galaxyCanvas");
+    const ctx = canvas.getContext("2d");
+    let width = 0, height = 0;
+    let stars = [];
+    let particles = [];
+    const palette = ["#fbbf24", "#fef08a", "#a78bfa", "#f472b6", "#38bdf8", "#ffffff"];
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      createStars();
+    }
+
+    function createStars() {
+      const count = Math.min(140, Math.floor((width * height) / 7000));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 1.8 + 0.4,
+        alpha: Math.random(),
+        speed: Math.random() * 0.015 + 0.004,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function launchFirework(x, y, count = 42) {
+      const originX = x ?? width * (0.2 + Math.random() * 0.6);
+      const originY = y ?? height * (0.18 + Math.random() * 0.35);
+      const baseColor = palette[Math.floor(Math.random() * palette.length)];
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const velocity = Math.random() * 4.2 + 1.5;
+        particles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * velocity,
+          vy: Math.sin(angle) * velocity,
+          life: 1,
+          decay: Math.random() * 0.018 + 0.012,
+          size: Math.random() * 2.6 + 1.2,
+          color: Math.random() > 0.35 ? baseColor : palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+    }
+
+    function launchBurstSalvo() {
+      launchFirework(width * 0.3, height * 0.3, 40);
+      setTimeout(() => launchFirework(width * 0.7, height * 0.26, 44), 220);
+      setTimeout(() => launchFirework(width * 0.5, height * 0.22, 52), 450);
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Estrellas parpadeantes
+      for (const s of stars) {
+        s.phase += s.speed;
+        const alpha = 0.25 + ((Math.sin(s.phase) + 1) / 2) * 0.75;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+        ctx.fill();
+      }
+
+      // Partículas de fuegos artificiales
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.045; // gravedad suave
+        p.vx *= 0.985;
+        p.life -= p.decay;
+
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = p.color;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    animate();
+
+    // Fuegos artificiales suaves de fondo ocasionales
+    setInterval(() => {
+      if (Math.random() > 0.35) launchFirework(undefined, undefined, 26);
+    }, 3400);
+
+    /* =====================================================================
+       RENDERIZADO DE LA INTERFAZ Y NAVEGACIÓN
+    ===================================================================== */
+    function goToScreen(index) {
+      document.querySelectorAll(".screen").forEach((el, idx) => {
+        el.classList.toggle("active", idx === index);
+      });
+      currentScreen = index;
+
+      document.querySelectorAll("#progressDots .dot").forEach((dot, idx) => {
+        dot.classList.toggle("active", idx === index);
+        dot.classList.toggle("done", idx < index);
+      });
+    }
+
+    function renderConfig() {
+      document.getElementById("ui-hero-title").textContent = config.heroTitle;
+      document.getElementById("ui-hero-subtitle").textContent = config.heroSubtitle;
+      document.getElementById("ui-q1-title").textContent = config.q1Title;
+      document.getElementById("ui-q2-title").textContent = config.q2Title;
+      document.getElementById("ui-q3-title").textContent = config.q3Title;
+      document.getElementById("ui-letter-heading").textContent = `Para ${config.friendName} ✨`;
+      document.getElementById("ui-final-message").textContent = config.finalMessage;
+
+      renderOptions("q1-options", config.q1Options, "q1", "q1-reaction", "q1-next");
+      renderOptions("q2-options", config.q2Options, "q2", "q2-reaction", "q2-next");
+      updateSummaryAndWhatsApp();
+    }
+
+    function renderOptions(containerId, options, key, reactionId, nextBtnId) {
+      const container = document.getElementById(containerId);
+      const reactionBox = document.getElementById(reactionId);
+      const nextBtn = document.getElementById(nextBtnId);
+      container.innerHTML = "";
+
+      options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-emoji">${opt.emoji}</span><span>${opt.text}</span>`;
+
+        btn.addEventListener("click", (e) => {
+          container.querySelectorAll(".option-btn").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          answers[key] = `${opt.emoji} ${opt.text}`;
+
+          reactionBox.textContent = opt.reply;
+          reactionBox.classList.add("show");
+          nextBtn.classList.remove("hidden");
+
+          // Pequeña explosión de estrellas donde tocó
+          launchFirework(e.clientX || width / 2, e.clientY || height / 2, 24);
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function updateSummaryAndWhatsApp() {
+      const wishText = answers.q3 || "¡Que sea un 2027 increíble!";
+      const summary = document.getElementById("summaryBox");
+      summary.innerHTML = `
+        <div><strong>Mejor momento 2026:</strong> ${answers.q1 || "Sin elegir"}</div>
+        <div><strong>No puede faltar:</strong> ${answers.q2 || "Sin elegir"}</div>
+        <div><strong>Tu deseo 2027:</strong> ${escapeHtml(wishText)}</div>
+      `;
+
+      const message = [
+        `¡Hola! Abrí tu tarjeta de Año Nuevo 2027 ✨`,
+        `• Mejor momento 2026: ${answers.q1 || "Sin elegir"}`,
+        `• Para brindar no puede faltar: ${answers.q2 || "Sin elegir"}`,
+        `• Mi deseo 2027: ${wishText}`
+      ].join("\n");
+
+      const phone = (config.whatsappPhone || "").replace(/[^\d]/g, "");
+      const base = phone ? `https://wa.me/${phone}` : "https://wa.me/";
+      document.getElementById("whatsappBtn").href = `${base}?text=${encodeURIComponent(message)}`;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[m]));
+    }
+
+    /* =====================================================================
+       EVENTOS DE PANTALLAS
+    ===================================================================== */
+    document.getElementById("startBtn").addEventListener("click", () => {
+      launchBurstSalvo();
+      goToScreen(1);
+    });
+
+    document.getElementById("q1-next").addEventListener("click", () => goToScreen(2));
+    document.getElementById("q2-next").addEventListener("click", () => goToScreen(3));
+
+    // Chips rápidos de deseo
+    const wishInput = document.getElementById("wishInput");
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        wishInput.value = chip.dataset.wish;
+      });
+    });
+
+    document.getElementById("q3-next").addEventListener("click", () => {
+      answers.q3 = wishInput.value.trim() || "Un 2027 lleno de salud, risas y buenos momentos ✨";
+      updateSummaryAndWhatsApp();
+      launchFirework(width / 2, height * 0.35, 36);
+      goToScreen(4);
+    });
+
+    // Abrir sobre final
+    document.getElementById("envelopeClosed").addEventListener("click", () => {
+      document.getElementById("envelopeClosed").classList.add("hidden");
+      document.getElementById("letterOpen").classList.add("open");
+      launchBurstSalvo();
+    });
+
+    document.getElementById("fireworksBtn").addEventListener("click", launchBurstSalvo);
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      document.getElementById("envelopeClosed").classList.remove("hidden");
+      document.getElementById("letterOpen").classList.remove("open");
+      goToScreen(0);
+    });
+
+    /* =====================================================================
+       MODAL DE PERSONALIZACIÓN
+    ===================================================================== */
+    const modal = document.getElementById("editorModal");
+    document.getElementById("openEditorBtn").addEventListener("click", () => {
+      document.getElementById("edName").value = config.friendName;
+      document.getElementById("edSubtitle").value = config.heroSubtitle;
+      document.getElementById("edQ1").value = config.q1Title;
+      document.getElementById("edQ2").value = config.q2Title;
+      document.getElementById("edQ3").value = config.q3Title;
+      document.getElementById("edFinalMsg").value = config.finalMessage;
+      document.getElementById("edPhone").value = config.whatsappPhone;
+      modal.classList.add("open");
+    });
+
+    document.getElementById("closeEditorBtn").addEventListener("click", () => {
+      modal.classList.remove("open");
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+
+    document.getElementById("saveEditorBtn").addEventListener("click", () => {
+      config.friendName = document.getElementById("edName").value.trim() || "Mi amiga";
+      config.heroSubtitle = document.getElementById("edSubtitle").value.trim() || DEFAULT_CONFIG.heroSubtitle;
+      config.q1Title = document.getElementById("edQ1").value.trim() || DEFAULT_CONFIG.q1Title;
+      config.q2Title = document.getElementById("edQ2").value.trim() || DEFAULT_CONFIG.q2Title;
+      config.q3Title = document.getElementById("edQ3").value.trim() || DEFAULT_CONFIG.q3Title;
+      config.finalMessage = document.getElementById("edFinalMsg").value.trim() || DEFAULT_CONFIG.finalMessage;
+      config.whatsappPhone = document.getElementById("edPhone").value.trim();
+
+      saveConfig();
+      renderConfig();
+      modal.classList.remove("open");
+      launchFirework(width / 2, height * 0.25, 30);
+    });
+
+    // Inicialización
+    renderConfig();
+  </script>
+</body>
+</html>
